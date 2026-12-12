@@ -371,4 +371,150 @@ $('grid').addEventListener('click', function(e){
     taps = 0;
     renderMonth(dir);
     return;
-  
+    }
+  var old = $('grid').querySelector('.sel'); if (old) old.classList.remove('sel');
+  b.classList.add('sel');
+  updateAgenda();
+  if (d.getMonth() === SECRET.month && d.getDate() === SECRET.day) secretTap(); else taps = 0;
+});
+$('prev').addEventListener('click', function(){ go(-1); });
+$('next').addEventListener('click', function(){ go(1); });
+$('yearBtn').addEventListener('click', goToday);
+$('tabToday').addEventListener('click', goToday);
+
+var sx = 0, sy = 0;
+$('grid').addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+$('grid').addEventListener('touchend', function(e){
+  var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+}, {passive:true});
+
+/* ====== Login ====== */
+$('cancelLogin').addEventListener('click', function(){ show('cal'); });
+$('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var u = $('user').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+  var p = $('pass').value;
+  var err = $('loginErr');
+  if (!u || !p) { err.textContent = 'Enter your username and password'; return; }
+  var btn = $('loginBtn'); btn.disabled = true; err.textContent = '';
+  auth.signInWithEmailAndPassword(u + '@' + DOMAIN, p).then(function(){
+    $('pass').value = ''; btn.disabled = false; startChat();
+  }).catch(function(ex){
+    btn.disabled = false;
+    var c = ex && ex.code || '';
+    if (c === 'auth/network-request-failed') err.textContent = 'No connection. Try again.';
+    else if (c === 'auth/too-many-requests') err.textContent = 'Too many tries. Wait a minute.';
+    else if (c === 'auth/operation-not-allowed') err.textContent = 'Email/Password sign-in is not enabled.';
+    else err.textContent = 'Wrong username or password';
+  });
+});
+
+/* ====== Chat ====== */
+var me = { uid:'', name:'' }, unsub = null, docs = [], seen = {}, firstSnap = true;
+var list = $('list');
+$('members').textContent = MEMBERS.join(', ');
+
+function nameOf(u){ return ((u && u.email) || '').split('@')[0]; }
+function stampText(t){
+  var d = new Date(t), n = new Date(), y = new Date(n); y.setDate(n.getDate() - 1);
+  var time = d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+  if (d.toDateString() === n.toDateString()) return 'Today ' + time;
+  if (d.toDateString() === y.toDateString()) return 'Yesterday ' + time;
+  return d.toLocaleDateString([], { month:'short', day:'numeric' }) + ', ' + time;
+}
+function render(){
+  var nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 140;
+  var lastMine = docs.length && docs[docs.length - 1].uid === me.uid;
+  list.innerHTML = '';
+  if (!docs.length) {
+    var em = document.createElement('div'); em.className = 'empty';
+    em.innerHTML = '<div class="big">💬</div>No messages yet.<br>Say hi!';
+    list.appendChild(em); return;
+  }
+  var GROUP = 2 * 60 * 1000, GAP = 20 * 60 * 1000;
+  for (var i = 0; i < docs.length; i++) {
+    var m = docs[i], prev = docs[i-1], next = docs[i+1];
+    var mine = m.uid === me.uid;
+    var newGap = !prev || m.t - prev.t > GAP;
+    if (newGap) {
+      var st = document.createElement('div'); st.className = 'stamp'; st.textContent = stampText(m.t); list.appendChild(st);
+    }
+    var starts = newGap || prev.uid !== m.uid || m.t - prev.t > GROUP;
+    var ends = !next || next.uid !== m.uid || next.t - m.t > GROUP;
+    var row = document.createElement('div');
+    row.className = 'row ' + (mine ? 'me' : 'them') + (starts ? ' start' : '');
+    if (!mine && starts) {
+      var s = document.createElement('div'); s.className = 'sender'; s.textContent = m.user || 'friend'; row.appendChild(s);
+    }
+    var b = document.createElement('div');
+    b.className = 'bubble' + (ends ? ' tail' : '');
+    b.textContent = m.text;
+    if (!firstSnap && !seen[m.id]) b.classList.add('pop');
+    seen[m.id] = 1;
+    row.appendChild(b); list.appendChild(row);
+  }
+  if (firstSnap || nearBottom || lastMine) list.scrollTop = list.scrollHeight;
+}
+function startChat(){
+  var u = auth.currentUser; if (!u) { show('login'); return; }
+  me = { uid: u.uid, name: nameOf(u) };
+  show('chat');
+  stopChat();
+  firstSnap = true; seen = {};
+  unsub = db.collection('messages').orderBy('createdAt', 'desc').limit(200).onSnapshot(function(snap){
+    docs = snap.docs.map(function(d){
+      var x = d.data({ serverTimestamps: 'estimate' });
+      return { id:d.id, text:String(x.text || ''), uid:x.uid, user:x.user, t: x.createdAt ? x.createdAt.toMillis() : Date.now() };
+    }).reverse();
+    render(); firstSnap = false;
+  }, function(err){
+    toast(err && err.code === 'permission-denied' ? 'No access to messages' : 'Could not load messages');
+  });
+}
+function stopChat(){
+  if (unsub) { unsub(); unsub = null; }
+  docs = []; list.innerHTML = '';
+}
+function lockAll(){
+  stopChat();
+  $('menu').classList.remove('open');
+  $('pass').value = '';
+  $('msg').value = ''; $('composer').classList.remove('has-text');
+  taps = 0;
+  show('cal');
+}
+
+$('composer').addEventListener('submit', function(e){
+  e.preventDefault();
+  var inp = $('msg'), text = inp.value.trim();
+  if (!text || !db || !auth.currentUser) return;
+  inp.value = ''; $('composer').classList.remove('has-text'); inp.focus();
+  db.collection('messages').add({
+    text: text, uid: me.uid, user: me.name,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(function(){ toast('Message not sent'); });
+});
+$('msg').addEventListener('input', function(){
+  $('composer').classList.toggle('has-text', this.value.trim().length > 0);
+});
+$('backBtn').addEventListener('click', lockAll);
+$('moreBtn').addEventListener('click', function(){ $('menu').classList.toggle('open'); });
+$('signOut').addEventListener('click', function(){
+  $('menu').classList.remove('open');
+  auth.signOut().then(lockAll);
+});
+document.addEventListener('click', function(e){
+  if (!e.target.closest('#menu') && !e.target.closest('#moreBtn')) $('menu').classList.remove('open');
+});
+
+/* Auto-lock whenever the app is left or the screen turns off */
+document.addEventListener('visibilitychange', function(){ if (document.hidden) lockAll(); });
+window.addEventListener('pagehide', lockAll);
+if (auth) auth.onAuthStateChanged(function(u){ if (!u && current === 'chat') lockAll(); });
+
+renderMonth(0);
+})();
+</script>
+</body>
+</html>
