@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<title>Calendar</title>
+<link rel="icon" id="favicon" href="data:,">
+<link rel="apple-touch-icon" id="touchIcon" href="data:,">
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f2f2f7; --fg:#000000; --muted:#8e8e93;
+  --line:rgba(60,60,67,.18); --line2:rgba(60,60,67,.3);
+  --accent:#ff3b30; --blue:#0a84ff;
+  --in:#e9e9eb; --in-fg:#000; --glass:rgba(249,249,249,.82); --card:#ffffff;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000000; --bg2:#1c1c1e; --fg:#ffffff; --muted:#8e8e93;
+    --line:rgba(84,84,88,.55); --line2:rgba(84,84,88,.8);
+    --in:#26262a; --in-fg:#fff; --glass:rgba(22,22,24,.82); --card:#2c2c2e;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+#app{position:fixed;inset:0;overflow:hidden}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);
+  opacity:0;visibility:hidden;transform:scale(1.015);
+  transition:opacity .28s ease,transform .28s ease,visibility 0s linear .28s}
+.view.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+
+/* ---------- Calendar ---------- */
+.cal-top{display:flex;align-items:center;min-height:54px;color:var(--accent);
+  padding:calc(env(safe-area-inset-top) + 8px) 10px 0 8px}
+.link{display:flex;align-items:center;gap:4px;font-size:18px;color:var(--accent);padding:8px 8px}
+.spacer{flex:1}
+.icon{width:42px;height:42px;display:grid;place-items:center;color:var(--accent);border-radius:50%;transition:background .15s}
+.icon:active{background:var(--line)}
+#monthTitle{margin:2px 18px 10px;font-size:34px;font-weight:700;letter-spacing:-.025em}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);padding:0 6px}
+.dow span{text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:6px 0 8px;letter-spacing:.02em}
+.day{height:54px;display:flex;justify-content:center;align-items:flex-start;padding-top:6px;border-top:.5px solid var(--line)}
+.day span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:500;
+  transition:background .2s,color .2s,transform .15s}
+.day.out span{color:var(--muted);opacity:.55}
+.day.today span{color:var(--accent);font-weight:700}
+.day.sel span{background:var(--fg);color:var(--bg)}
+.day.today.sel span{background:var(--accent);color:#fff}
+.day:active span{transform:scale(.9)}
+.grid.in-right{animation:fromRight .28s ease}
+.grid.in-left{animation:fromLeft .28s ease}
+@keyframes fromRight{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes fromLeft{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.agenda{flex:1;overflow:auto;background:var(--bg2);border-top:.5px solid var(--line);padding:16px 20px;margin-top:4px}
+.agenda-date{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.agenda-empty{text-align:center;color:var(--muted);font-size:21px;margin-top:34px;font-weight:400}
+.tabbar{display:flex;justify-content:space-around;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);
+  background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  border-top:.5px solid var(--line)}
+.tabbar button{color:var(--accent);font-size:17px;padding:8px 20px}
+.tabbar button:active{opacity:.5}
+
+/* ---------- Login ---------- */
+#login{background:radial-gradient(120% 80% at 20% 0%,#2a2f6b 0%,#12142e 55%,#07080f 100%);color:#fff;
+  align-items:center;justify-content:center;padding:24px}
+.cancel{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:18px;color:rgba(255,255,255,.75);font-size:17px;padding:6px}
+.card{width:100%;max-width:360px;padding:28px 22px 22px;border-radius:26px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.orb{width:66px;height:66px;border-radius:21px;margin:0 auto 16px;display:grid;place-items:center;font-size:32px;
+  background:linear-gradient(135deg,#7f5af0,#0a84ff);box-shadow:0 10px 30px rgba(10,132,255,.45)}
+.card h2{text-align:center;margin:0 0 4px;font-size:25px;letter-spacing:-.02em}
+.sub{text-align:center;color:rgba(255,255,255,.6);font-size:14px;margin:0 0 20px}
+.field{display:block;width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.07);color:#fff;font-size:17px;outline:none;margin-bottom:10px;
+  transition:border-color .2s,background .2s}
+.field::placeholder{color:rgba(255,255,255,.4)}
+.field:focus{border-color:#0a84ff;background:rgba(255,255,255,.11)}
+.primary{width:100%;padding:14px;border-radius:14px;background:linear-gradient(180deg,#2b9bff,#0a84ff);
+  color:#fff;font-weight:600;font-size:17px;margin-top:6px;transition:transform .15s,opacity .2s;
+  box-shadow:0 8px 24px rgba(10,132,255,.4)}
+.primary:active{transform:scale(.98)}
+.primary[disabled]{opacity:.55}
+.err{min-height:20px;color:#ff7b7b;font-size:14px;text-align:center;margin-top:12px}
+
+/* ---------- Chat ---------- */
+.chat-head{display:flex;align-items:center;position:relative;z-index:3;
+  padding:calc(env(safe-area-inset-top) + 6px) 8px 8px;background:var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  border-bottom:.5px solid var(--line)}
+.back{display:flex;align-items:center;gap:4px;color:var(--blue);font-size:17px;padding:8px 6px;min-width:96px}
+.who{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(135deg,#7f5af0,#0a84ff);box-shadow:0 4px 14px rgba(10,132,255,.35)}
+.who b{font-size:12px;font-weight:600;margin-top:2px}
+.who small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.more{min-width:96px;display:flex;justify-content:flex-end}
+.more button{width:40px;height:40px;display:grid;place-items:center;color:var(--blue);border-radius:50%}
+.more button:active{background:var(--line)}
+.menu{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 56px);right:10px;background:var(--card);
+  border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:4px;opacity:0;transform:scale(.9);
+  transform-origin:top right;pointer-events:none;transition:opacity .15s,transform .18s cubic-bezier(.3,1.4,.5,1)}
+.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu button{display:block;padding:12px 20px;font-size:17px;color:var(--accent);white-space:nowrap}
+.list{flex:1;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;overscroll-behavior:contain}
+.list>:first-child{margin-top:auto}
+.empty{margin:auto;text-align:center;color:var(--muted);font-size:15px;padding:30px}
+.empty .big{font-size:42px;margin-bottom:8px}
+.stamp{align-self:center;font-size:11px;font-weight:500;color:var(--muted);margin:14px 0 6px}
+.row{display:flex;flex-direction:column;margin-top:2px}
+.row.start{margin-top:10px}
+.row.me{align-items:flex-end}
+.row.them{align-items:flex-start}
+.sender{font-size:12px;color:var(--muted);margin:0 0 2px 14px}
+.bubble{position:relative;max-width:78%;padding:8px 14px;border-radius:19px;font-size:17px;line-height:1.28;
+  white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.me .bubble{background:var(--blue);color:#fff;transform-origin:bottom right}
+.them .bubble{background:var(--in);color:var(--in-fg);transform-origin:bottom left}
+.bubble.tail::before,.bubble.tail::after{content:"";position:absolute;bottom:0;height:25px}
+.me .bubble.tail::before{right:-8px;width:20px;background:var(--blue);border-bottom-left-radius:16px 14px}
+.me .bubble.tail::after{right:-26px;width:26px;background:var(--bg);border-bottom-left-radius:10px}
+.them .bubble.tail::before{left:-7px;width:20px;background:var(--in);border-bottom-right-radius:16px 14px}
+.them .bubble.tail::after{left:-26px;width:26px;background:var(--bg);border-bottom-right-radius:10px}
+.bubble.pop{animation:pop .34s cubic-bezier(.2,1.25,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.55) translateY(12px)}to{opacity:1;transform:none}}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);
+  background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  border-top:.5px solid var(--line)}
+.pill{flex:1;display:flex;align-items:center;border:1px solid var(--line2);border-radius:20px;
+  padding:0 5px 0 14px;min-height:38px;background:var(--bg);transition:border-color .2s}
+.pill:focus-within{border-color:var(--blue)}
+.pill input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:17px;padding:8px 0;color:var(--fg)}
+.pill input::placeholder{color:var(--muted)}
+.send{width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;
+  transform:scale(0);opacity:0;transition:transform .22s cubic-bezier(.3,1.5,.5,1),opacity .15s}
+.has-text .send{transform:scale(1);opacity:1}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,12px);
+  background:rgba(30,30,32,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;
+  pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:86%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- CALENDAR (what everyone sees) -->
+  <section id="cal" class="view on">
+    <div class="cal-top">
+      <button class="link" id="yearBtn" type="button" aria-label="Go to today">
+        <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>
+        <span id="yearLbl"></span>
+      </button>
+      <div class="spacer"></div>
+      <button class="icon" id="prev" type="button" aria-label="Previous month">
+        <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>
+      </button>
+      <button class="icon" id="next" type="button" aria-label="Next month">
+        <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l8 8-8 8"/></svg>
+      </button>
+    </div>
+    <h1 id="monthTitle"></h1>
+    <div class="dow" id="dow"></div>
+    <div class="grid" id="grid"></div>
+    <div class="agenda">
+      <div class="agenda-date" id="agendaDate"></div>
+      <div class="agenda-empty">No events</div>
+    </div>
+    <nav class="tabbar">
+      <button type="button" id="tabToday">Today</button>
+      <button type="button">Calendars</button>
+      <button type="button">Inbox</button>
+    </nav>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="login" class="view">
+    <button class="cancel" id="cancelLogin" type="button">Cancel</button>
+    <form class="card" id="loginForm" autocomplete="on">
+      <div class="orb">🪐</div>
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to continue</p>
+      <input class="field" id="user" type="text" placeholder="Username" autocomplete="username"
+             autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30">
+      <input class="field" id="pass" type="password" placeholder="Password" autocomplete="current-password" maxlength="60">
+      <button class="primary" id="loginBtn" type="submit">Sign in</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </section>
+
+  <!-- CHAT -->
+  <section id="chat" class="view">
+    <header class="chat-head">
+      <button class="back" id="backBtn" type="button">
+        <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>
+        <span>Calendar</span>
+      </button>
+      <div class="who">
+        <div class="avatar">🪐</div>
+        <b>Crew</b>
+        <small id="members"></small>
+      </div>
+      <div class="more">
+        <button type="button" id="moreBtn" aria-label="More">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor"><circle cx="4" cy="11" r="2"/><circle cx="11" cy="11" r="2"/><circle cx="18" cy="11" r="2"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="menu" id="menu"><button type="button" id="signOut">Sign out</button></div>
+    <div class="list" id="list"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <div class="pill">
+        <input id="msg" type="text" placeholder="Message" enterkeyhint="send" maxlength="2000" autocomplete="off" autocapitalize="sentences">
+        <button class="send" id="sendBtn" type="submit" aria-label="Send">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ====== Easy settings ====== */
+var SECRET = { month: 11, day: 3, taps: 3, windowMs: 650 }; // month 11 = December. Triple-tap the 3rd.
+var DOMAIN = 'calendar.app';                                  // usernames become username@calendar.app
+var MEMBERS = ['galaxy', 'orbit', 'nebula'];
+
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DOW = ['S','M','T','W','T','F','S'];
+var $ = function(id){ return document.getElementById(id); };
+
+/* ====== Calendar icon + home screen name ====== */
+function drawIcon(size){
+  var c = document.createElement('canvas'); c.width = c.height = size;
+  var g = c.getContext('2d'), r = size * 0.22;
+  g.beginPath(); g.moveTo(r,0); g.arcTo(size,0,size,size,r); g.arcTo(size,size,0,size,r);
+  g.arcTo(0,size,0,0,r); g.arcTo(0,0,size,0,r); g.closePath(); g.fillStyle = '#ffffff'; g.fill();
+  var now = new Date();
+  g.textAlign = 'center';
+  g.fillStyle = '#ff3b30';
+  g.font = '600 ' + (size*0.19) + 'px -apple-system, Roboto, Arial, sans-serif';
+  g.fillText(now.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase(), size/2, size*0.30);
+  g.fillStyle = '#111111';
+  g.font = '300 ' + (size*0.58) + 'px -apple-system, Roboto, Arial, sans-serif';
+  g.fillText(String(now.getDate()), size/2, size*0.83);
+  return c.toDataURL('image/png');
+}
+try {
+  var png = drawIcon(192);
+  $('favicon').type = 'image/png'; $('favicon').href = png; $('touchIcon').href = png;
+  var mf = { name:'Calendar', short_name:'Calendar', display:'standalone', background_color:'#ffffff',
+             theme_color:'#ffffff', start_url: location.href.split('#')[0],
+             icons:[{ src:png, sizes:'192x192', type:'image/png', purpose:'any' }] };
+  var ml = document.createElement('link'); ml.rel = 'manifest';
+  ml.href = URL.createObjectURL(new Blob([JSON.stringify(mf)], {type:'application/manifest+json'}));
+  document.head.appendChild(ml);
+} catch(e) {}
+
+/* ====== Firebase ====== */
+var auth = null, db = null;
+try {
+  firebase.initializeApp({
+    apiKey: "AIzaSyDxFXHoMrvULeh-VT1KtiOJwCb8x98r2GQ",
+    authDomain: "calendar-app-c61c3.firebaseapp.com",
+    projectId: "calendar-app-c61c3",
+    storageBucket: "calendar-app-c61c3.firebasestorage.app",
+    messagingSenderId: "662996683826",
+    appId: "1:662996683826:web:34f872fb2c01cc52f8c02b"
+  });
+  auth = firebase.auth();
+  db = firebase.firestore();
+} catch(e) { console.error(e); }
+
+/* ====== Helpers ====== */
+var toastTimer;
+function toast(t){
+  var el = $('toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+var current = 'cal';
+function show(name){
+  ['cal','login','chat'].forEach(function(id){ $(id).classList.toggle('on', id === name); });
+  current = name;
+}
+function dkey(d){ return d.getFullYear()*10000 + d.getMonth()*100 + d.getDate(); }
+
+/* ====== Calendar ====== */
+var now0 = new Date();
+var view = { y: now0.getFullYear(), m: now0.getMonth() };
+var sel = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate());
+
+$('dow').innerHTML = DOW.map(function(d){ return '<span>' + d + '</span>'; }).join('');
+
+function updateAgenda(){
+  $('agendaDate').textContent = sel.toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' });
+}
+function renderMonth(dir){
+  var grid = $('grid');
+  $('monthTitle').textContent = MONTHS[view.m];
+  $('yearLbl').textContent = view.y;
+  var lead = new Date(view.y, view.m, 1).getDay();
+  var dim = new Date(view.y, view.m + 1, 0).getDate();
+  var rows = Math.ceil((lead + dim) / 7);
+  var todayKey = dkey(new Date()), selKey = dkey(sel);
+  var frag = document.createDocumentFragment();
+  for (var i = 0; i < rows * 7; i++) {
+    var d = new Date(view.y, view.m, 1 - lead + i);
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'day'; b.dataset.t = d.getTime();
+    if (d.getMonth() !== view.m) b.classList.add('out');
+    if (dkey(d) === todayKey) b.classList.add('today');
+    if (dkey(d) === selKey) b.classList.add('sel');
+    var s = document.createElement('span'); s.textContent = d.getDate(); b.appendChild(s);
+    frag.appendChild(b);
+  }
+  grid.innerHTML = ''; grid.appendChild(frag);
+  grid.classList.remove('in-left','in-right'); void grid.offsetWidth;
+  if (dir) grid.classList.add(dir > 0 ? 'in-right' : 'in-left');
+  updateAgenda();
+}
+function go(delta){
+  view.m += delta;
+  if (view.m < 0) { view.m = 11; view.y--; }
+  if (view.m > 11) { view.m = 0; view.y++; }
+  taps = 0;
+  renderMonth(delta);
+}
+function goToday(){
+  var t = new Date();
+  var dir = (t.getFullYear()*12 + t.getMonth()) - (view.y*12 + view.m);
+  view = { y: t.getFullYear(), m: t.getMonth() };
+  sel = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  taps = 0;
+  renderMonth(dir);
+}
+
+/* ====== Secret triple tap ====== */
+var taps = 0, lastTap = 0;
+function secretTap(){
+  var n = Date.now();
+  taps = (n - lastTap < SECRET.windowMs) ? taps + 1 : 1;
+  lastTap = n;
+  if (taps >= SECRET.taps) { taps = 0; openSecret(); }
+}
+function openSecret(){
+  if (!auth) { toast('Check your internet connection'); return; }
+  if (auth.currentUser) startChat();
+  else { $('loginErr').textContent = ''; show('login'); }
+}
+
+$('grid').addEventListener('click', function(e){
+  var b = e.target.closest('.day'); if (!b) return;
+  var d = new Date(+b.dataset.t);
+  var out = b.classList.contains('out');
+  sel = d;
+  if (out) {
+    var dir = d < new Date(view.y, view.m, 1) ? -1 : 1;
+    view = { y: d.getFullYear(), m: d.getMonth() };
+    taps = 0;
+    renderMonth(dir);
+    return;
+  
