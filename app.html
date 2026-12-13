@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Nova</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="app">
+
+<section id="welcome" class="screen">
+  <div class="logo">💬</div>
+  <div>
+    <div class="slide on"><h1>Welcome to Nova</h1><p>Chat with friends using just a username.</p></div>
+    <div class="slide"><h1>Find people</h1><p>Search a username and send a chat request.</p></div>
+    <div class="slide"><h1>Chat privately</h1><p>Once they accept, you can message each other.</p></div>
+  </div>
+  <div id="dots"><i class="on"></i><i></i><i></i></div>
+  <button id="nextBtn" class="btn">Next</button>
+  <button id="skipBtn" class="link">Skip</button>
+</section>
+
+<section id="auth" class="screen">
+  <h1 id="authTitle">Log in</h1>
+  <form id="form">
+    <input id="username" placeholder="Username" autocapitalize="none" autocorrect="off" maxlength="20" hidden>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="pass" type="password" placeholder="Password (6+ characters)">
+    <p id="err"></p>
+    <button class="btn" id="goBtn" type="submit">Log in</button>
+  </form>
+  <button id="toggle" class="link">New here? Sign up</button>
+</section>
+
+<section id="home" class="screen">
+  <h1>Chats</h1>
+  <p id="hello"></p>
+  <p class="empty">No chats yet. Search for people in the next step.</p>
+  <button id="out" class="link">Sign out</button>
+</section>
+
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
