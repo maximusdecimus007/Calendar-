@@ -118,13 +118,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="calendar.js"></script>
-<script src="lock.js"></script>
-<script src="chat.js"></script>
-<script src="media.js"></script>
+<script src="unlock.js"></script>
 <script>
-(function(){var C=window.C||{},miss=[];
- if(!C.calOk)miss.push('calendar.js');if(!C.lockOk)miss.push('lock.js');if(!C.chatOk)miss.push('chat.js');if(!C.mediaOk)miss.push('media.js');
- if(miss.length){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:10px;background:#300;color:#fff;font:13px sans-serif;z-index:99';d.textContent='Missing or broken: '+miss.join(', ');document.body.appendChild(d)}
+(function(){
+ if(!(window.C&&C.calOk)){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:10px;background:#300;color:#fff;font:13px sans-serif;z-index:99';d.textContent='Missing or broken: calendar.js';document.body.appendChild(d)}
 })();
 </script>
 </body>
