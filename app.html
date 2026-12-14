@@ -2,127 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f3f4fa" media="(prefers-color-scheme: light)">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="robots" content="noindex,nofollow">
-<title>Calendar</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" id="favicon" href="data:,">
-<link rel="apple-touch-icon" id="touchIcon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="chat.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05050a">
+<title>Nova</title>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="app">
+<div class="glow"><i></i><i></i></div>
+<main id="app">
 
-  <!-- CALENDAR -->
-  <section id="cal" class="view on">
-    <header class="cal-head" id="calHead">
-      <div class="hrow">
-        <h1><span id="hM"></span><span id="hY"></span></h1>
-        <button class="pill-btn glass" id="todayBtn" type="button">Today</button>
-      </div>
-      <div class="dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
-    </header>
-    <div class="months" id="months"></div>
-    <div class="agenda glass" id="agenda"></div>
-  </section>
-
-  <!-- PIN -->
-  <section id="pin" class="view ambient">
-    <div class="blobs"><i></i><i></i><i></i></div>
-    <div class="pin-wrap">
-      <form id="stepUser" class="step">
-        <div class="lock-ic glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></div>
-        <h2>Welcome</h2>
-        <p class="sub">Enter your username</p>
-        <input id="uname" class="field" type="text" placeholder="Username" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30">
-        <button class="glass big-btn" type="submit">Continue</button>
-        <button class="tiny" id="uCancel" type="button">Cancel</button>
-      </form>
-      <div id="stepPin" class="step">
-        <h2 id="pinTitle">Enter Passcode</h2>
-        <p class="sub" id="pinMsg">&nbsp;</p>
-        <div class="dots" id="dots"></div>
-        <div class="keys" id="keys"></div>
-        <button class="tiny" id="switchUser" type="button">Switch user</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- CHAT -->
-  <section id="chat" class="view ambient">
-    <div class="blobs"><i></i><i></i><i></i></div>
-    <div class="list" id="list"></div>
-    <header class="chat-head">
-      <button class="glass round" id="backBtn" type="button" aria-label="Back">
-        <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>
-      </button>
-      <button class="glass pill-title" id="hdrBtn" type="button">
-        <span class="avatar">🪐</span>
-        <span class="ttl"><b>Crew</b><small id="members"></small></span>
-      </button>
-      <button class="glass round" id="moreBtn" type="button" aria-label="More">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor"><circle cx="4" cy="11" r="2"/><circle cx="11" cy="11" r="2"/><circle cx="18" cy="11" r="2"/></svg>
-      </button>
-    </header>
-    <div class="glass pop-menu" id="menu"><button type="button" id="signOut">Lock</button></div>
-    <form class="composer" id="composer" autocomplete="off">
-      <button class="glass round" id="attachBtn" type="button" aria-label="Photo">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 4v14M4 11h14"/></svg>
-      </button>
-      <div class="glass pill">
-        <input id="msg" type="text" placeholder="Message" enterkeyhint="send" maxlength="2000" autocomplete="off" autocapitalize="sentences">
-        <button class="send" id="sendBtn" type="submit" aria-label="Send">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>
-        </button>
-      </div>
-    </form>
-  </section>
-</div>
-
-<input id="file" type="file" accept="image/*" hidden>
-
-<div class="overlay" id="ctx"></div>
-
-<div class="overlay" id="sheet">
-  <div class="sheet-bg"></div>
-  <div class="glass sheet">
-    <div class="shimg"><img id="shImg" alt=""></div>
-    <div class="seg" id="seg">
-      <button type="button" data-m="keep" class="on">Keep</button>
-      <button type="button" data-m="once">View once</button>
-      <button type="button" data-m="twice">View twice</button>
-    </div>
-    <div class="shbtn">
-      <button type="button" class="glass big-btn" id="shCancel">Cancel</button>
-      <button type="button" class="big-btn blue" id="shSend">Send</button>
-    </div>
+<section id="welcome" class="screen">
+  <div class="logo">💬</div>
+  <div>
+    <div class="slide on"><h1>Welcome to Nova</h1><p>Chat with friends using just a username.</p></div>
+    <div class="slide"><h1>Find people</h1><p>Search a username and send a chat request.</p></div>
+    <div class="slide"><h1>Chat privately</h1><p>Once they accept, you can message each other.</p></div>
   </div>
-</div>
+  <div id="dots"><i class="on"></i><i></i><i></i></div>
+  <button id="nextBtn" class="btn">Next</button>
+  <button id="skipBtn" class="link">Skip</button>
+</section>
 
-<div class="overlay" id="viewer">
-  <img id="vImg" alt="">
-  <div class="glass chip vinfo" id="vInfo"></div>
-  <button class="glass round vclose" id="vClose" type="button" aria-label="Close">
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l12 12M15 3 3 15"/></svg>
-  </button>
-</div>
+<section id="auth" class="screen">
+  <div class="logo small">💬</div>
+  <h1 id="authTitle">Log in</h1>
+  <form id="form">
+    <input id="username" placeholder="Username" autocapitalize="none" autocorrect="off" maxlength="20" hidden>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="pass" type="password" placeholder="Password (6+ characters)">
+    <p id="err"></p>
+    <button class="btn" id="goBtn" type="submit">Log in</button>
+  </form>
+  <button id="toggle" class="link">New here? Sign up</button>
+</section>
 
-<div id="toast"></div>
+<section id="home" class="screen">
+  <h1>Chats</h1>
+  <p id="hello"></p>
+  <p class="empty">No chats yet. Search for people in the next step.</p>
+  <button id="out" class="link">Sign out</button>
+</section>
 
+</main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="calendar.js"></script>
-<script src="unlock.js"></script>
-<script>
-(function(){
- if(!(window.C&&C.calOk)){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:10px;background:#300;color:#fff;font:13px sans-serif;z-index:99';d.textContent='Missing or broken: calendar.js';document.body.appendChild(d)}
-})();
-</script>
+<script src="app.js"></script>
+<script src="social.js"></script>
+<script src="messages.js"></script>
 </body>
 </html>
