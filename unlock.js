@@ -59,7 +59,7 @@
   function openApp() {
     if (frame) return;
     frame = document.createElement('iframe');
-    frame.src = 'app.html?v=13';
+    frame.src = 'app.html?v=15';
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:Canvas';
     frame.onload = function () { try { inject(frame.contentWindow); } catch (e) {} };
     document.body.appendChild(frame);
@@ -82,8 +82,9 @@
   function inject(win) {
     var d = win.document;
     var b = d.createElement('button');
-    b.textContent = 'Hide';
-    b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:10px;z-index:99;padding:6px 12px;border-radius:14px;background:rgba(120,120,128,.25);color:inherit;font:600 14px -apple-system,Roboto,sans-serif;border:0';
+    b.setAttribute('aria-label', 'Hide');
+    b.innerHTML = '<span style="display:block;width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.45);margin:0 auto"></span>';
+    b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 2px);left:50%;transform:translateX(-50%);z-index:99;width:90px;height:24px;padding:0;border:0;background:transparent';
     b.onclick = closeApp;
     d.body.appendChild(b);
     ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) {
