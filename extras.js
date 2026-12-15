@@ -73,22 +73,13 @@
     o.appendChild(mn);
   }
 
-  dots.onclick = function () {
+    dots.onclick = function () {
     sheet(function (o) {
       menu(o, [
-        ['Clear chat for me', function () { clearMe(); }],
-        ['Clear chat for both', function () {
-          if (confirm('Clear this chat for everyone? This cannot be undone.')) clearBoth();
-        }, 1]
+        ['Clear chat for me', function () { clearMe(); }]
       ]);
     });
   };
-  function clearMe() {
-    msgs().get().then(function (s) {
-      s.forEach(function (d) { hidden[d.id] = 1; });
-      saveHidden();
-      redraw();
-    });
   }
   function clearBoth() {
     msgs().get().then(function (s) {
