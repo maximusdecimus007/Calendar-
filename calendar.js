@@ -21,7 +21,6 @@ try{
     appId:"1:662996683826:web:34f872fb2c01cc52f8c02b"
   });
   C.auth=firebase.auth();C.db=firebase.firestore();
-  C.auth.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function(){});
 }catch(e){console.error(e)}
 
 /* ===== Helpers ===== */
