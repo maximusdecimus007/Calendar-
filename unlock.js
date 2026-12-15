@@ -1,11 +1,18 @@
 (function () {
   var cfg = { DAY: '3', TAPS: 3, GAP: 650, IDLE: 120000, SHAKE: 35 };
-  var frame = null, ov = null, count = 0, last = 0, idleT = null, lastAcc = null;
+  var frame = null, pad = null, bad = 0, until = 0, count = 0, last = 0, idleT = null, lastAcc = null;
 
   function sha(s) {
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode('nova:' + s)).then(function (b) {
       return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
     });
+  }
+  function withPad(cb) {
+    if (window.PinPad) return cb();
+    var s = document.createElement('script');
+    s.src = 'pin.js?v=1';
+    s.onload = cb;
+    document.head.appendChild(s);
   }
 
   document.addEventListener('click', function (e) {
@@ -19,37 +26,40 @@
       e.preventDefault();
       e.stopPropagation();
       var h = null;
-      try { h = localStorage.getItem('secretHash'); } catch (er) {}
+      try { h = localStorage.getItem('pinHash'); } catch (er) {}
       if (h) ask(h); else openApp();
     }
   }, true);
 
   function ask(h) {
-    if (ov || frame) return;
-    ov = document.createElement('div');
-    ov.style.cssText = 'position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)';
-    ov.innerHTML = '<form style="width:min(320px,86vw);padding:22px;border-radius:22px;background:rgba(28,28,34,.94);border:1px solid rgba(255,255,255,.14);text-align:center;color:#fff;font-family:-apple-system,Roboto,sans-serif"><div style="font-size:18px;font-weight:600;margin-bottom:14px">Enter password</div><input type="password" autocomplete="off" style="width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:17px;outline:none"><div class="e" style="color:#ff6b6b;font-size:14px;min-height:20px;margin:8px 0"></div><button type="submit" style="width:100%;padding:14px;border-radius:14px;border:0;background:linear-gradient(135deg,#7c5cff,#0a84ff);color:#fff;font-size:17px;font-weight:600">Unlock</button></form>';
-    document.body.appendChild(ov);
-    var f = ov.firstChild, inp = f.querySelector('input'), er = f.querySelector('.e');
-    inp.focus();
-    ov.onclick = function (e) { if (e.target === ov) closeAsk(); };
-    f.onsubmit = function (e) {
-      e.preventDefault();
-      sha(inp.value).then(function (x) {
-        if (x === h) { closeAsk(); openApp(); }
-        else { er.textContent = 'Wrong password'; inp.value = ''; }
+    if (pad || frame) return;
+    withPad(function () {
+      pad = PinPad({
+        title: 'Enter PIN',
+        onClose: function () { pad = null; },
+        onComplete: function (pin, api) {
+          if (Date.now() < until) { api.shake('Wait ' + Math.ceil((until - Date.now()) / 1000) + 's'); return; }
+          sha(pin).then(function (x) {
+            if (x === h) { api.close(); pad = null; bad = 0; openApp(); }
+            else {
+              bad++;
+              if (bad >= 5) { until = Date.now() + 30000; bad = 0; api.shake('Too many tries, wait 30s'); }
+              else api.shake('Wrong PIN');
+            }
+          });
+        }
       });
-    };
+    });
   }
 
   function closeAsk() {
-    if (ov) { ov.remove(); ov = null; }
+    if (pad) { pad.close(); pad = null; }
   }
 
   function openApp() {
     if (frame) return;
     frame = document.createElement('iframe');
-    frame.src = 'app.html?v=10';
+    frame.src = 'app.html?v=13';
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:Canvas';
     frame.onload = function () { try { inject(frame.contentWindow); } catch (e) {} };
     document.body.appendChild(frame);
