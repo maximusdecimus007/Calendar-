@@ -7,6 +7,7 @@
 .udot{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
 #banner{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 56px);z-index:50;padding:12px 16px;border-radius:18px;background:rgba(28,28,34,.94);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;text-align:left;transform:translateY(-160%);transition:transform .3s}
 #banner.on{transform:none}
+#banner:not(.on){opacity:0;pointer-events:none}
 #banner b{display:block;font-size:15px}
 #banner span{font-size:14px;color:#c9c9d3}`;
   document.head.appendChild(st);
